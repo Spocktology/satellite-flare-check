@@ -246,7 +246,7 @@
       for (const r of best.values()) if (rank(r) && Math.abs(r.epochMs - t0) < 3 * DAY) { covered = true; break; }
       const out = [];
       for (const r of best.values()) {
-        if (covered && !rank(r) && !known.has(r.id) && Math.abs(r.epochMs - t0) > 5 * DAY) { dropped++; continue; }
+        if (covered && !known.has(r.id) && Math.abs(r.epochMs - t0) > 5 * DAY) { if (!rank(r)) dropped++; continue; } // includes leftovers from files loaded for another date
         let satrec;
         try { satrec = satellite.twoline2satrec(r.l1, r.l2); } catch { continue; }
         if (!satrec || satrec.error) continue;

@@ -303,7 +303,9 @@
     const tumblers = visible.filter((x) => x.o.rec.type !== 'payload' || !x.o.rec.nadirPanel);
     let cls, head;
     const dataErr = (st.dataErrors || []).length > 0;
-    if (!visible.length && dataErr) { cls = 'warn'; head = 'Check incomplete: some satellite data failed to load'; }
+    const stale = res.medianAge > 7; // too far from the sighting to place low-orbit satellites
+    if (stale) { cls = 'warn'; head = `Can't rule satellites in or out: orbital data is ${res.medianAge.toFixed(0)} days from your sighting`; }
+    else if (!visible.length && dataErr) { cls = 'warn'; head = 'Check incomplete: some satellite data failed to load'; }
     else if (!visible.length) { cls = 'good'; head = 'No catalogued satellite could have been seen there'; }
     else if (vFlares.length) { cls = 'flare'; head = vFlares.length === 1 ? 'Possible satellite flare in your field of view' : `${vFlares.length} possible satellite flares in your field of view`; }
     else { cls = 'warn'; head = `${visible.length} satellite${visible.length > 1 ? 's were' : ' was'} visible in that direction`; }
@@ -638,6 +640,7 @@
       }
       $('tleFile').value = '';
       renderFiles();
+      if (st.res && !$('runBtn').disabled) run(); // re-check with the new data
     });
     $('infoBtn').addEventListener('click', () => $('info').showModal());
     $('histHelp').addEventListener('click', openHist);
