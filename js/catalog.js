@@ -224,13 +224,17 @@
     /* Build the working set for a sighting time: one element set per NORAD id,
      * choosing the epoch closest to the sighting (lets historical files win). */
     select(t0, activeKeys) {
+      const DAY = 86400e3;
+      const rank = (r) => (r.src.startsWith('file:') ? 2 : r.src.startsWith('archive:') ? 1 : 0);
       const best = new Map();
+      const known = new Set(); // objects that archived or user-loaded data shows near the sighting date
       for (const [key, s] of this.sources) {
         if (activeKeys && !activeKeys.has(key)) continue;
         for (const r of s.records) {
           const cur = best.get(r.id);
           const d = Math.abs(r.epochMs - t0);
-          if (!cur || d < Math.abs(cur.epochMs - t0) - 1 || (d <= Math.abs(cur.epochMs - t0) + 1 && r.src.startsWith('file:') && !cur.src.startsWith('file:'))) {
+          if (rank(r) && d <= 12 * DAY) known.add(r.id);
+          if (!cur || d < Math.abs(cur.epochMs - t0) - 1 || (d <= Math.abs(cur.epochMs - t0) + 1 && rank(r) > rank(cur))) {
             best.set(r.id, r);
           }
         }
@@ -238,13 +242,11 @@
       // If archived or user-loaded data covers the sighting date, drop objects
       // known only from far-off (e.g. today's) data: they were probably not yet
       // launched, or had already re-entered, at the time of the sighting.
-      const historical = (r) => r.src.startsWith('archive:') || r.src.startsWith('file:');
-      const DAY = 86400e3;
       let covered = false, dropped = 0;
-      for (const r of best.values()) if (historical(r) && Math.abs(r.epochMs - t0) < 3 * DAY) { covered = true; break; }
+      for (const r of best.values()) if (rank(r) && Math.abs(r.epochMs - t0) < 3 * DAY) { covered = true; break; }
       const out = [];
       for (const r of best.values()) {
-        if (covered && !historical(r) && Math.abs(r.epochMs - t0) > 5 * DAY) { dropped++; continue; }
+        if (covered && !rank(r) && !known.has(r.id) && Math.abs(r.epochMs - t0) > 5 * DAY) { dropped++; continue; }
         let satrec;
         try { satrec = satellite.twoline2satrec(r.l1, r.l2); } catch { continue; }
         if (!satrec || satrec.error) continue;
