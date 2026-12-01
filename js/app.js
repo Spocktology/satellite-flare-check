@@ -310,6 +310,16 @@
     return { res, S, visible, vFlares, faint, shadow, now, tumblers, cls, head };
   }
 
+  // Only call a series "typical of flares" when several objects really had flare geometry during the sighting.
+  function seriesText(m) {
+    if (!m.vFlares.length) return '';
+    const fl = m.now.filter((x) => x.flareDuring);
+    if (!fl.length) return ' None had flare geometry during that time, only in the clock margin around it.';
+    if (fl.length === 1) return ' One of them had flare geometry during that time.';
+    const sl = fl.filter((x) => x.o.rec.family.toUpperCase() === 'STARLINK').length;
+    return ` ${fl.length === m.now.length ? 'All' : fl.length} of them had flare geometry during that time. Flares appearing one after another are typical of ${sl > 1 ? 'Starlink' : 'satellite constellations'}.`;
+  }
+
   function renderVerdict() {
     const m = verdictModel();
     const { res, S } = m;
@@ -333,7 +343,8 @@
       const top = pool.filter((x) => x.flare)[0] || pool.slice().sort((a, b) => a.best - b.best)[0];
       const tk = top.during ? top.durK : top.bestK, tm = top.during ? top.durBest : top.best;
       pts.push(`Brightest candidate${top.during && res.durSec ? ' during the sighting' : ''}: <b>${esc(top.o.rec.name)}</b>, est. mag ${fmtMag(tm)} at ${fmtTime(st.res.times[tk])} (${relSighting(st.res.times[tk])})${top.flare ? `, flare angle ${top.minGlint.toFixed(1)}°` : ''}.`);
-      if (res.durSec && m.now.length > 1) pts.push(`During the ${Math.round(res.durSec / 60)}-minute sighting, ${m.now.length} different satellites were visible in that direction. A series of objects appearing one after another is typical of Starlink flares.`);
+      if (res.durSec && m.now.length > 1) pts.push(`During the ${Math.round(res.durSec / 60)}-minute sighting, ${m.now.length} different objects were visible in that direction.${seriesText(m)}`);
+      if (!m.vFlares.length) pts.push('<b>No flares predicted.</b> None of these had flare geometry, so this result does not support a Starlink-style flare. They were sunlit and bright enough to see, and would normally look like steady points of light moving across the sky. The flare model covers only Earth-facing flat panels, so flashes from other objects cannot be ruled out.');
       if (m.vFlares.length) pts.push(`Flare geometry means the Sun's reflection off the satellite's flat Earth-facing underside pointed close to you. This produces the bright, slow "horizon flare" seen low in the sky toward the Sun after sunset or before sunrise.`);
       const tb = m.tumblers.filter((x) => x.o.rec.type === 'rocket body' || x.o.rec.type === 'debris');
       if (tb.length) pts.push(`${tb.length} rocket bod${tb.length > 1 ? 'ies/debris' : 'y/debris'} in view. These tumble and can flash unpredictably.`);

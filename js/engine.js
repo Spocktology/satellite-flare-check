@@ -219,7 +219,7 @@
     for (const o of objs) {
       const b = o.buf;
       let minS = 999, minK = -1, inFov = 0, litFov = 0, best = 99, bestK = -1, minG = 180, minGK = -1, first = -1, last = -1;
-      let during = false, durBest = 99, durK = -1;
+      let during = false, durBest = 99, durK = -1, durG = 180;
       for (let k = 0; k < nF; k++) {
         const i = k * F;
         if (!(b[i + FLG] & UP)) continue;
@@ -237,6 +237,7 @@
               if (b[i + MAG] < durBest) { durBest = b[i + MAG]; durK = k; }
             }
             if (o.rec.nadirPanel && b[i + GLINT] < minG) { minG = b[i + GLINT]; minGK = k; }
+            if (o.rec.nadirPanel && k >= K && k <= KE && b[i + GLINT] < durG) durG = b[i + GLINT];
           }
         }
       }
@@ -246,6 +247,7 @@
       out.push({
         o, cat, minSep: minS, minK, inFov, litFov, best, bestK, minGlint: minG, minGK, first, last, during, durBest, durK,
         flare: litFov > 0 && minG <= 6,
+        flareDuring: during && durG <= 6, // flare geometry during the sighting itself, not just the clock margin
         at0: { up: !!(b[i0 + FLG] & UP), lit: !!(b[i0 + FLG] & LIT), az: b[i0 + AZ], el: b[i0 + EL], mag: b[i0 + MAG],
           inFov: !!(b[i0 + FLG] & UP) && sepLook(look, b[i0 + AZ], b[i0 + EL]) <= look.tol },
       });
