@@ -103,7 +103,8 @@
       let name = '';
       const prev = lines[i - 1] || '';
       if (i > 0 && !prev.startsWith('1 ') && !prev.startsWith('2 ')) name = prev.replace(/^0 /, '').trim();
-      const id = l1.substring(2, 7).trim();
+      // Space-Track mixes "    5" and "00005" for the same object: use one form.
+      const id = l1.substring(2, 7).trim().replace(/^0+(?=.)/, '');
       out.push({ name: name || 'NORAD ' + id, id, l1, l2, epochMs: tleEpochMs(l1), src: source });
       i++;
     }

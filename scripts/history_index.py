@@ -56,7 +56,9 @@ def read_tles(text):
             continue
         prev = lines[i - 1] if i > 0 else ""
         name = prev[2:].strip() if prev.startswith("0 ") else ("" if prev.startswith(("1 ", "2 ")) else prev.strip())
-        yield l1[2:7].strip(), name, l1.rstrip(), lines[i + 1].rstrip(), tle_epoch(l1)
+        # Space-Track mixes "    5" and "00005" for the same object: use one form
+        norad = l1[2:7].strip().lstrip("0") or "0"
+        yield norad, name, l1.rstrip(), lines[i + 1].rstrip(), tle_epoch(l1)
 
 
 def tle_epoch(l1):
