@@ -3,7 +3,7 @@ name: Backfill orbit history from Space-Track
 # Fills the "history" branch with daily snapshots built from Space-Track
 # gp_history (basic SSA data; redistribution approved with citation).
 # Needs repo secrets SPACETRACK_USER and SPACETRACK_PASS. Each run handles up
-# to max_days days, newest first; scheduled runs continue until two years are
+# to max_days days, newest first; scheduled runs continue until 2.3 years (mid-Aug 2024 when set; filled days are kept) are
 # filled, then keep replacing each day's CelesTrak snapshot with the complete
 # Space-Track catalog once that day is final.
 
@@ -17,7 +17,7 @@ on:
         default: "120"
       years:
         description: "How far back to fill (years)"
-        default: "2"
+        default: "2.3"
 
 permissions:
   contents: write
@@ -53,7 +53,7 @@ jobs:
         run: |
           python scripts/backfill_spacetrack.py ../history \
             --max-days "${{ github.event.inputs.max_days || '120' }}" \
-            --years "${{ github.event.inputs.years || '2' }}"
+            --years "${{ github.event.inputs.years || '2.3' }}"
 
       - name: Push to the history branch
         if: always()

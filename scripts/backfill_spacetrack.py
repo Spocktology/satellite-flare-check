@@ -105,7 +105,7 @@ def chunks_newest_first(days, max_days):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("history_dir")
-    ap.add_argument("--years", type=float, default=2.0)
+    ap.add_argument("--years", type=float, default=2.3)
     ap.add_argument("--max-days", type=int, default=120)
     args = ap.parse_args()
     hist = args.history_dir
